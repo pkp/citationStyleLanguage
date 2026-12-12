@@ -2,7 +2,7 @@
 	display : none;
 }
 
-.citation_display [aria-hidden="true"] {
+.citation_display .citation_formats_list[aria-hidden="true"] {
 	display : none;
 }
 
