@@ -46,16 +46,14 @@ document.addEventListener('DOMContentLoaded', () => {
 		'[aria-controls="cslCitationFormats"]'
 	);
 	const citationFormatDropdown = document.getElementById('cslCitationFormats');
+	const citationFormatSelected = document.getElementById('cslCitationFormatSelected');
 
 	function describeSelection(link) {
 		const label = citationFormatBtn && citationFormatBtn.dataset.selectedLabel;
-		if (!label) {
+		if (!label || !citationFormatSelected) {
 			return;
 		}
-		citationFormatBtn.setAttribute(
-			'aria-label',
-			label.replace('{$format}', link.textContent.trim())
-		);
+		citationFormatSelected.textContent = label.replace('{$format}', link.textContent.trim());
 	}
 
 	// Check if the required elements exist
@@ -73,7 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			}
 
 			e.preventDefault();
-			const previousLabel = citationFormatBtn && citationFormatBtn.getAttribute('aria-label');
+			const previousSelection = citationFormatSelected && citationFormatSelected.textContent;
 			describeSelection(link);
 			citationOutput.classList.remove('fade-in');
 			citationOutput.style.opacity = '0.5';
@@ -89,13 +87,8 @@ document.addEventListener('DOMContentLoaded', () => {
 				})
 				.catch(() => {
 					citationOutput.style.opacity = '1';
-					if (!citationFormatBtn) {
-						return;
-					}
-					if (previousLabel) {
-						citationFormatBtn.setAttribute('aria-label', previousLabel);
-					} else {
-						citationFormatBtn.removeAttribute('aria-label');
+					if (citationFormatSelected) {
+						citationFormatSelected.textContent = previousSelection;
 					}
 				});
 		});
