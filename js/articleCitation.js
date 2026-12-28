@@ -46,6 +46,15 @@ document.addEventListener('DOMContentLoaded', () => {
 		'[aria-controls="cslCitationFormats"]'
 	);
 	const citationFormatDropdown = document.getElementById('cslCitationFormats');
+	const citationFormatSelected = document.getElementById('cslCitationFormatSelected');
+
+	function describeSelection(link) {
+		const label = citationFormatBtn && citationFormatBtn.dataset.selectedLabel;
+		if (!label || !citationFormatSelected) {
+			return;
+		}
+		citationFormatSelected.textContent = label.replace('{$format}', link.textContent.trim());
+	}
 
 	// Check if the required elements exist
 	if (!citationOutput || citationFormatLinks.length === 0) {
@@ -62,6 +71,8 @@ document.addEventListener('DOMContentLoaded', () => {
 			}
 
 			e.preventDefault();
+			const previousSelection = citationFormatSelected && citationFormatSelected.textContent;
+			describeSelection(link);
 			citationOutput.classList.remove('fade-in');
 			citationOutput.style.opacity = '0.5';
 
@@ -71,9 +82,14 @@ document.addEventListener('DOMContentLoaded', () => {
 					citationOutput.innerHTML = r.content;
 					citationOutput.classList.add('fade-in');
 					citationOutput.style.opacity = '1';
+					citationFormatLinks.forEach((choice) => choice.removeAttribute('aria-current'));
+					link.setAttribute('aria-current', 'true');
 				})
 				.catch(() => {
 					citationOutput.style.opacity = '1';
+					if (citationFormatSelected) {
+						citationFormatSelected.textContent = previousSelection;
+					}
 				});
 		});
 	});
@@ -81,6 +97,11 @@ document.addEventListener('DOMContentLoaded', () => {
 	// Check if the required elements for the dropdown exist
 	if (!citationFormatBtn || !citationFormatDropdown) {
 		return;
+	}
+
+	const currentChoice = citationFormatDropdown.querySelector('[data-load-citation][aria-current="true"]');
+	if (currentChoice) {
+		describeSelection(currentChoice);
 	}
 
 	// Function to handle dropdown display for more citation formats
@@ -97,6 +118,9 @@ document.addEventListener('DOMContentLoaded', () => {
 	// Close the dropdown when any link or button inside is clicked
 	citationFormatDropdown.querySelectorAll('a, button').forEach((elem) => {
 		elem.addEventListener('click', () => {
+			if (citationFormatDropdown.contains(document.activeElement)) {
+				citationFormatBtn.focus();
+			}
 			citationFormatBtn.setAttribute('aria-expanded', false);
 			citationFormatDropdown.setAttribute('aria-hidden', true);
 		});
